@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WORKLOAD AMT</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+  :root{--bg:#f5f7fb;--panel:#fff;--fg:#1b2333;--muted:#667085;--line:#e4e7ec;--navy:#1f3864;--ok:#15803d;--warn:#b45309;--bad:#b91c1c;
+    --c0:#1f3864;--c1:#2e75b6;--c2:#7fb3e0;--c3:#70ad47;--c4:#3b7d23;--c5:#f4a261;--c6:#e9c46a;--c7:#a3a3a3;}
+  @media (prefers-color-scheme: dark){:root{--bg:#0f1420;--panel:#171e2c;--fg:#e8ecf3;--muted:#98a2b3;--line:#2a3345;--navy:#9fb8e6;--c0:#6f94d6;--c2:#4f86b8}}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--fg);font-size:15px}
+  .wrap{max-width:1200px;margin:0 auto;padding:20px 16px 40px}
+  header h1{margin:0 0 4px;font-size:26px;color:var(--navy)}
+  .sub{color:var(--muted);font-size:13px;margin:0}
+  .lede{margin:14px 0 0;line-height:1.55;max-width:80ch}
+  .lede b{font-variant-numeric:tabular-nums}
+  .controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:18px 0}
+  .controls label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+  select,button{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg);min-width:150px}
+  button{cursor:pointer;min-width:0}
+  .grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .k-label{font-size:12px;color:var(--muted);margin:0 0 6px}
+  .k-val{font-size:30px;margin:0;font-variant-numeric:tabular-nums;font-weight:600}
+  .k-sub{font-size:12px;color:var(--muted);margin:6px 0 0}
+  section{margin-top:16px}
+  h2{font-size:17px;margin:0 0 4px}
+  .note{font-size:12px;color:var(--muted);margin:0 0 10px}
+  .chart{position:relative;width:100%}
+  .chart svg{display:block;width:100%;overflow:visible}
+  .chart text{fill:var(--fg);font-size:12px}
+  .axis text{fill:var(--muted);font-size:11px}
+  .grid line{stroke:var(--line)}
+  .tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.15);border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.45;z-index:5;max-width:260px}
+  .tip b{display:block}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 14px;list-style:none;padding:0;margin:10px 0 0;font-size:12px;color:var(--muted)}
+  .legend li{display:flex;align-items:center;gap:6px}
+  .sw{width:11px;height:11px;border-radius:2px;display:inline-block}
+  .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+  .tablewrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+  th{text-align:right;font-size:11px;color:var(--muted);font-weight:600;padding:8px 6px;border-bottom:2px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none}
+  th.l,td.l{text-align:left}
+  td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+  tbody tr{cursor:pointer}
+  tbody tr:hover td{background:rgba(127,127,127,.08)}
+  tr.sel td{font-weight:700}
+  tfoot td{font-weight:700;background:rgba(127,127,127,.06)}
+  .pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:11px;border:1px solid currentColor}
+  .Tinggi{color:var(--bad)} .Rendah{color:var(--warn)} .Seimbang{color:var(--ok)} .Sokongan{color:var(--muted)}
+  .rows{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+  .row{display:grid;grid-template-columns:minmax(130px,190px) 1fr 56px;gap:8px;align-items:center;font-size:12px}
+  .bar{height:10px;background:rgba(127,127,127,.15);border-radius:3px;overflow:hidden}
+  .bar i{display:block;height:100%}
+  .row b{text-align:right;font-variant-numeric:tabular-nums}
+  .status{font-size:12px;padding:8px 12px;border-radius:8px;margin-top:10px;border:1px solid var(--line);background:var(--panel)}
+  .status.warn{border-color:var(--warn);color:var(--warn)}
+  details{margin-top:18px;font-size:13px;color:var(--muted)} details li{margin:4px 0}
+  footer{margin-top:22px;font-size:12px;color:var(--muted)}
+  @media print{.controls button{display:none}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>WORKLOAD AMT</h1>
+    <p class="sub">Aircraft Maintenance Technology · jam per semester · paparan sahaja</p>
+    <p class="lede" id="lede">Memuatkan data…</p>
+  </header>
+
+  <div class="status" id="status" hidden></div>
+
+  <div class="controls">
+    <label>Sesi<select id="fSesi" aria-label="Sesi"></select></label>
+    <label>Kumpulan<select id="fKump" aria-label="Kumpulan"><option value="Teras">Teras sahaja</option><option value="Semua">Semua pengajar</option></select></label>
+    <label>Pengajar<select id="fPeng" aria-label="Pengajar"></select></label>
+    <button id="btnReload" title="Muat semula data dari Google Sheet">↻ Muat semula</button>
+  </div>
+
+  <div class="grid4">
+    <div class="card"><p class="k-label">Purata kumpulan Teras</p><p class="k-val" id="kAvg">—</p><p class="k-sub" id="kAvgSub">jam / semester</p></div>
+    <div class="card"><p class="k-label">Beban tertinggi</p><p class="k-val" id="kMax">—</p><p class="k-sub" id="kMaxSub"></p></div>
+    <div class="card"><p class="k-label">Beban terendah (Teras)</p><p class="k-val" id="kMin">—</p><p class="k-sub" id="kMinSub"></p></div>
+    <div class="card"><p class="k-label">Jurang tertinggi − terendah</p><p class="k-val" id="kGap">—</p><p class="k-sub" id="kGapSub"></p></div>
+  </div>
+
+  <section class="card">
+    <h2>Pecahan beban setiap pengajar</h2>
+    <p class="note">Jam per semester mengikut kategori. Garis putus-putus = purata Teras. Klik bar untuk butiran.</p>
+    <div class="chart" id="cBar"></div>
+    <ul class="legend" id="legend"></ul>
+  </section>
+
+  <div class="two">
+    <section class="card">
+      <h2>Butiran pengajar</h2>
+      <div id="detail"><p class="note">Pilih pengajar di atas, atau klik bar / baris jadual.</p></div>
+    </section>
+    <section class="card">
+      <h2>Trend jumlah beban antara sesi</h2>
+      <p class="note">Kumpulan Teras · jam per semester · pengajar dipilih ditonjolkan.</p>
+      <div class="chart" id="cTrend"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Ringkasan (seperti sheet RINGKASAN)</h2>
+    <p class="note">710 jam tersedia / semester (20 minggu). Status dibanding purata Teras, julat ±10%. Klik tajuk lajur untuk susun.</p>
+    <div class="tablewrap"><table id="tbl"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
+  </section>
+
+  <details>
+    <summary>Definisi kategori &amp; sumber data</summary>
+    <ul>
+      <li><b>Mengajar CAAM</b> = TOTAL HOURS CAAM MODULE (jam kelas + persediaan/validasi). <b>Subjek lain</b> = TOTAL HOURS OTHER MODULE.</li>
+      <li><b>Peperiksaan</b> = jaga &amp; tanda kertas modul. <b>Assessor</b> = Practical Assessment Load. <b>Tugas tambahan</b> = ARVR, SHO, Sheet Metal. <b>Pengurusan</b> = Management Related Task. <b>Jawatankuasa</b> = BHEP, BKKL, BPA, BPI. <b>Lain-lain</b> = Others.</li>
+      <li>Kumpulan <b>Sokongan</b> (pensyarah bahagian lain) tidak dikira dalam purata Teras.</li>
+      <li>Data dibaca daripada tab <b>LOOKER</b> Google Sheet Masterlist Training – WORKLOAD setiap kali halaman dibuka.</li>
+    </ul>
+  </details>
+  <footer id="foot"></footer>
+</div>
+
+<script>
+/* ====== TETAPAN – tampal pautan CSV "Publish to web" tab LOOKER di sini ====== */
+const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSyzbqGBx-sXIXb4QASNWkbz7cQRUSvWBjLUgxGk2NQu-fQ72IFrTzDzyE7QAzrTFBvgamXY0vSYAF3/pub?gid=923506461&single=true&output=csv";
+/* ============================================================================ */
+const JAM_SEDIA = 710, MINGGU = 20, JULAT = 0.10;
+const CATS = [["Mengajar_CAAM","Mengajar CAAM (VK13)"],["Subjek_Lain","Subjek lain"],["Peperiksaan","Peperiksaan (jaga & tanda)"],["Assessor","Assessor amali"],["Tugas_Tambahan","Tugas tambahan (ARVR/SHO/SM)"],["Pengurusan","Pengurusan"],["Jawatankuasa","Jawatankuasa & unit"],["Lain_lain","Lain-lain"]];
+const COLORS = CATS.map((_, i) => `var(--c${i})`);
+const SNAPSHOT = `Sesi,Sesi_Label,Urutan,Pengajar,Nama,Kumpulan,Mengajar_CAAM,Subjek_Lain,Peperiksaan,Assessor,Tugas_Tambahan,Pengurusan,Jawatankuasa,Lain_lain,Jumlah
+12024,1/2024,1,AKMAL,Muhammad Akmal Bin Samsudin,Teras,169.3,0,55,84,40,36,134,0,518.3
+12024,1/2024,1,RUSLI,Rusli Bin Arshad,Teras,298.5,0,35,84,0,20,42,0,479.5
+12024,1/2024,1,SHAHRILL,Mohd Shahrill Bin Zahari,Teras,354.15,0,34.5,84,0,28,58,0,558.65
+12024,1/2024,1,RAIMI,Raimi Azli Bin Zainal Abidin,Teras,260.9,0,52.5,84,40,0,32,0,469.4
+12024,1/2024,1,SUZABAIDI,Suzabaidi Bin Ishak,Teras,279.6,0,28,0,80,0,4,0,391.6
+12024,1/2024,1,AZHARI,Mohd Azhari Bin Zainul,Teras,534.7,0,26.5,0,0,0,38,0,599.2
+12024,1/2024,1,SURESH,Suresh Kumar A/L Murugaya,Teras,568.55,0,28.5,0,0,0,38,0,635.05
+12024,1/2024,1,ZULHISHAM,Ahmad Zulhisham Bin Abdul Wahab,Teras,0,27,20,0,0,112,96,0,255
+12024,1/2024,1,ZETI,Emillia Zeti Binti Abdul Karim,Sokongan,35.1,27,20,0,0,0,4,0,86.1
+12024,1/2024,1,ZANORA,Zanora Binti Abdul Razak,Sokongan,0,27,20,0,0,0,0,0,47
+22024,2/2024,2,AKMAL,Muhammad Akmal Bin Samsudin,Teras,198.15,0,51,84,80,36,134,0,583.15
+22024,2/2024,2,RUSLI,Rusli Bin Arshad,Teras,486.45,0,21,84,0,20,42,0,653.45
+22024,2/2024,2,SHAHRILL,Mohd Shahrill Bin Zahari,Teras,420.2,0,43.5,84,0,28,58,0,633.7
+22024,2/2024,2,RAIMI,Raimi Azli Bin Zainal Abidin,Teras,300.6,0,58.5,84,80,0,22,0,545.1
+22024,2/2024,2,SUZABAIDI,Suzabaidi Bin Ishak,Teras,463.45,0,26,0,150,0,4,0,643.45
+22024,2/2024,2,AZHARI,Mohd Azhari Bin Zainul,Teras,704.6,0,20.5,0,0,0,17,0,742.1
+22024,2/2024,2,SURESH,Suresh Kumar A/L Murugaya,Teras,611.75,0,18.5,0,0,0,21,0,651.25
+22024,2/2024,2,SYAFIQ,Mohd Syafiq Bin Suhaimi,Teras,385.95,0,0,0,0,0,0,0,385.95
+22024,2/2024,2,ZULHISHAM,Ahmad Zulhisham Bin Abdul Wahab,Teras,0,27,20,0,0,112,74,0,233
+22024,2/2024,2,ZETI,Emillia Zeti Binti Abdul Karim,Sokongan,35.1,27,20,0,0,0,4,0,86.1
+22024,2/2024,2,ZANORA,Zanora Binti Abdul Razak,Sokongan,56.5,27,20,0,0,0,0,0,103.5
+12025,1/2025,3,AKMAL,Muhammad Akmal Bin Samsudin,Teras,198.15,0,51,84,80,36,134,0,583.15
+12025,1/2025,3,RUSLI,Rusli Bin Arshad,Teras,315.7,0,21,84,0,20,42,0,482.7
+12025,1/2025,3,SHAHRILL,Mohd Shahrill Bin Zahari,Teras,302.2,0,43.5,84,0,28,58,0,515.7
+12025,1/2025,3,RAIMI,Raimi Azli Bin Zainal Abidin,Teras,182.6,0,58.5,84,80,0,22,0,427.1
+12025,1/2025,3,SUZABAIDI,Suzabaidi Bin Ishak,Teras,217.5,0,30,0,150,0,4,0,401.5
+12025,1/2025,3,AZHARI,Mohd Azhari Bin Zainul,Teras,393.45,0,26.5,0,0,0,17,0,436.95
+12025,1/2025,3,SURESH,Suresh Kumar A/L Murugaya,Teras,393.45,0,24.5,0,0,0,21,0,438.95
+12025,1/2025,3,SYAFIQ,Mohd Syafiq Bin Suhaimi,Teras,202.75,27,0,0,0,0,0,0,229.75
+12025,1/2025,3,ZULHISHAM,Ahmad Zulhisham Bin Abdul Wahab,Teras,0,54,20,0,0,112,74,0,260
+12025,1/2025,3,ZETI,Emillia Zeti Binti Abdul Karim,Sokongan,0,27,20,0,0,0,4,0,51
+12025,1/2025,3,ZANORA,Zanora Binti Abdul Razak,Sokongan,56.5,27,20,0,0,0,0,0,103.5
+22025,2/2025,4,AKMAL,Muhammad Akmal Bin Samsudin,Teras,210.6,0,27,84,80,36,134,0,571.6
+22025,2/2025,4,RUSLI,Rusli Bin Arshad,Teras,268.35,0,15,84,0,20,42,0,429.35
+22025,2/2025,4,SHAHRILL,Mohd Shahrill Bin Zahari,Teras,267.1,0,27.5,84,0,28,58,0,464.6
+22025,2/2025,4,RAIMI,Raimi Azli Bin Zainal Abidin,Teras,140.4,0,32.5,84,140,0,22,0,418.9
+22025,2/2025,4,SUZABAIDI,Suzabaidi Bin Ishak,Teras,218.95,0,24,0,170,0,4,0,416.95
+22025,2/2025,4,AZHARI,Mohd Azhari Bin Zainul,Teras,323.85,0,24.5,0,0,0,17,0,365.35
+22025,2/2025,4,SURESH,Suresh Kumar A/L Murugaya,Teras,323.85,0,30.5,0,0,0,21,0,375.35
+22025,2/2025,4,SYAFIQ,Mohd Syafiq Bin Suhaimi,Teras,323.85,54,0,0,0,0,0,0,377.85
+22025,2/2025,4,ZULHISHAM,Ahmad Zulhisham Bin Abdul Wahab,Teras,0,27,20,0,0,112,74,0,233
+22025,2/2025,4,ZETI,Emillia Zeti Binti Abdul Karim,Sokongan,35.1,27,20,0,0,0,4,0,86.1
+22025,2/2025,4,ZANORA,Zanora Binti Abdul Razak,Sokongan,0,27,20,0,0,0,0,0,47
+12026,1/2026,5,AKMAL,Muhammad Akmal Bin Samsudin,Teras,126.7,0,34,84,50,36,156,0,486.7
+12026,1/2026,5,RUSLI,Rusli Bin Arshad,Teras,368.3,0,24,84,0,20,48,0,544.3
+12026,1/2026,5,SHAHRILL,Mohd Shahrill Bin Zahari,Teras,344.8,0,32.5,84,0,28,64,0,553.3
+12026,1/2026,5,RAIMI,Raimi Azli Bin Zainal Abidin,Teras,196.3,0,34.5,84,128,0,36,0,478.8
+12026,1/2026,5,SUZABAIDI,Suzabaidi Bin Ishak,Teras,126.1,0,28,0,220,0,18,0,392.1
+12026,1/2026,5,AZHARI,Mohd Azhari Bin Zainul,Teras,413.6,0,24.5,0,0,0,15,0,453.1
+12026,1/2026,5,SURESH,Suresh Kumar A/L Murugaya,Teras,419.2,0,22.5,0,0,0,27,0,468.7
+12026,1/2026,5,SYAFIQ,Mohd Syafiq Bin Suhaimi,Teras,296.85,27,0,0,0,0,14,0,337.85
+12026,1/2026,5,ZULHISHAM,Ahmad Zulhisham Bin Abdul Wahab,Teras,0,27,20,0,0,112,84,0,243
+12026,1/2026,5,ZETI,Emillia Zeti Binti Abdul Karim,Sokongan,35.1,27,20,0,0,0,14,0,96.1
+12026,1/2026,5,ZANORA,Zanora Binti Abdul Razak,Sokongan,0,27,20,0,0,0,10,0,57
+22026,2/2026,6,AKMAL,Muhammad Akmal Bin Samsudin,Teras,252.2,0,55,84,50,43,123,84,691.2
+22026,2/2026,6,RUSLI,Rusli Bin Arshad,Teras,399.65,0,36,84,0,20,64,22,625.65
+22026,2/2026,6,SHAHRILL,Mohd Shahrill Bin Zahari,Teras,435.2,0,56.5,84,0,14,70,20,679.7
+22026,2/2026,6,RAIMI,Raimi Azli Bin Zainal Abidin,Teras,245.7,0,53.5,84,128,0,36,10,557.2
+22026,2/2026,6,SUZABAIDI,Suzabaidi Bin Ishak,Teras,0,0,20,0,220,0,42,10,292
+22026,2/2026,6,AZHARI,Mohd Azhari Bin Zainul,Teras,508.3,0,22.5,0,0,0,20,10,560.8
+22026,2/2026,6,SURESH,Suresh Kumar A/L Murugaya,Teras,501.45,0,30.5,0,0,0,24,10,565.95
+22026,2/2026,6,SYAFIQ,Mohd Syafiq Bin Suhaimi,Teras,417.95,27,0,0,0,0,14,22,480.95
+22026,2/2026,6,ZULHISHAM,Ahmad Zulhisham Bin Abdul Wahab,Teras,0,27,20,0,0,112,82,34,275
+22026,2/2026,6,SHAIK,Shaik Mohamed Bin Mohamed Yusoff,Sokongan,0,0,0,84,0,0,0,46,130
+22026,2/2026,6,ZETI,Emillia Zeti Binti Abdul Karim,Sokongan,35.1,27,20,0,0,0,14,10,106.1
+22026,2/2026,6,ZANORA,Zanora Binti Abdul Razak,Sokongan,56.5,27,20,0,0,0,10,16,129.5
+12027,1/2027,7,AKMAL,Muhammad Akmal Bin Samsudin,Teras,204.4,0,51,84,50,46,142,84,661.4
+12027,1/2027,7,RUSLI,Rusli Bin Arshad,Teras,286.65,0,43,84,0,20,40,22,495.65
+12027,1/2027,7,SHAHRILL,Mohd Shahrill Bin Zahari,Teras,290.2,0,57.5,84,0,14,70,20,535.7
+12027,1/2027,7,RAIMI,Raimi Azli Bin Zainal Abidin,Teras,105.3,0,60.5,84,224,0,28,10,511.8
+12027,1/2027,7,SUZABAIDI,Suzabaidi Bin Ishak,Teras,315.55,0,40,0,188,0,26,10,579.55
+12027,1/2027,7,AZHARI,Mohd Azhari Bin Zainul,Teras,439.6,0,26.5,0,0,0,20,10,496.1
+12027,1/2027,7,SURESH,Suresh Kumar A/L Murugaya,Teras,375.15,0,24.5,0,0,0,24,10,433.65
+12027,1/2027,7,SYAFIQ,Mohd Syafiq Bin Suhaimi,Teras,362.1,0,0,0,0,0,38,22,422.1
+12027,1/2027,7,ZULHISHAM,Ahmad Zulhisham Bin Abdul Wahab,Teras,0,187,20,0,40,112,80,34,473
+12027,1/2027,7,SHAIK,Shaik Mohamed Bin Mohamed Yusoff,Sokongan,0,0,0,84,0,0,0,34,118
+12027,1/2027,7,ZETI,Emillia Zeti Binti Abdul Karim,Sokongan,35.1,27,20,0,0,0,14,10,106.1
+12027,1/2027,7,ZANORA,Zanora Binti Abdul Razak,Sokongan,0,27,20,0,40,0,10,16,113`;
+const SNAPSHOT_DATE = "2 Dis 2026";
+
+const $ = (id) => document.getElementById(id);
+const f1 = (v) => (v == null || isNaN(v)) ? "–" : v.toLocaleString("en-MY", {minimumFractionDigits:1, maximumFractionDigits:1});
+const f0 = (v) => (v == null || isNaN(v)) ? "–" : Math.round(v).toLocaleString("en-MY");
+const el = (tag, attrs = {}, text) => { const e = document.createElement(tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; };
+const svgEl = (tag, attrs = {}) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+
+let ROWS = [], STATE = { sesi: "", kump: "Teras", peng: "" }, SORT = { key: "Jumlah", dir: -1 };
+
+function parseCSV(text) {
+  const out = []; let row = [], cur = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") { row.push(cur); cur = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(cur); out.push(row); row = []; cur = ""; }
+    else cur += c;
+  }
+  if (cur !== "" || row.length) { row.push(cur); out.push(row); }
+  const head = out.shift().map((h) => h.trim());
+  return out.filter((r) => r.some((x) => x.trim() !== "")).map((r) => Object.fromEntries(head.map((h, i) => [h, (r[i] ?? "").trim()])));
+}
+const num = (v) => { const n = parseFloat(String(v).replace(/,/g, "")); return isNaN(n) ? 0 : n; };
+
+function prepare(raw) {
+  const rows = raw.filter((r) => r.Pengajar && r.Sesi).map((r) => {
+    const o = { Sesi: r.Sesi, Sesi_Label: r.Sesi_Label || (r.Sesi[0] + "/" + r.Sesi.slice(1)), Urutan: num(r.Urutan), Pengajar: r.Pengajar, Nama: r.Nama || r.Pengajar, Kumpulan: r.Kumpulan || "Teras" };
+    for (const [k] of CATS) o[k] = num(r[k]);
+    o.Jumlah = r.Jumlah !== undefined && r.Jumlah !== "" ? num(r.Jumlah) : CATS.reduce((s, [k]) => s + o[k], 0);
+    return o;
+  });
+  const bySesi = {};
+  rows.forEach((r) => (bySesi[r.Sesi] ||= []).push(r));
+  for (const s in bySesi) {
+    const t = bySesi[s].filter((r) => r.Kumpulan === "Teras");
+    const avg = t.length ? t.reduce((a, r) => a + r.Jumlah, 0) / t.length : 0;
+    bySesi[s].forEach((r) => {
+      r.Purata = avg; r.Jam_Minggu = r.Jumlah / MINGGU; r.Baki = JAM_SEDIA - r.Jumlah; r.Pct = r.Jumlah / JAM_SEDIA;
+      r.Beza = r.Kumpulan === "Teras" && avg ? (r.Jumlah - avg) / avg : null;
+      r.Status = r.Kumpulan !== "Teras" ? "Sokongan" : r.Jumlah > avg * (1 + JULAT) ? "Tinggi" : r.Jumlah < avg * (1 - JULAT) ? "Rendah" : "Seimbang";
+    });
+  }
+  return rows;
+}
+
+async function load() {
+  const st = $("status"); st.hidden = true; st.className = "status";
+  let text = null, src = "";
+  const url = new URLSearchParams(location.search).get("csv") || CSV_URL;
+  if (url) {
+    try {
+      const res = await fetch(url + (url.includes("?") ? "&" : "?") + "_t=" + Date.now(), { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      text = await res.text();
+      if (/^\s*</.test(text)) throw new Error("bukan CSV (semak pautan Publish to web)");
+      src = "live";
+    } catch (e) { st.hidden = false; st.classList.add("warn"); st.textContent = "Tidak dapat membaca Google Sheet (" + e.message + "). Memaparkan salinan data " + SNAPSHOT_DATE + "."; }
+  }
+  if (!text) { text = SNAPSHOT; src = "snapshot"; if (!url) { st.hidden = false; st.classList.add("warn"); st.textContent = "Pautan CSV belum ditetapkan – memaparkan salinan data " + SNAPSHOT_DATE + ". Tampal pautan Publish to web dalam CSV_URL (index.html)."; } }
+  ROWS = prepare(parseCSV(text));
+  $("foot").textContent = (src === "live" ? "Data langsung dari Google Sheet · dimuat " : "Salinan data " + SNAPSHOT_DATE + " · dipapar ") + new Date().toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+  buildSesi(); render();
+}
+
+function sessions() {
+  const m = new Map(); ROWS.forEach((r) => m.set(r.Sesi, r)); return [...m.values()].sort((a, b) => a.Urutan - b.Urutan || a.Sesi.localeCompare(b.Sesi));
+}
+function buildSesi() {
+  const s = sessions(), sel = $("fSesi"); sel.replaceChildren(...s.map((r) => new Option("Sesi " + r.Sesi_Label, r.Sesi)));
+  const q = new URLSearchParams(location.search).get("sesi");
+  STATE.sesi = s.some((r) => r.Sesi === STATE.sesi) ? STATE.sesi : (s.some((r) => r.Sesi === q) ? q : (s.length ? s[s.length - 1].Sesi : ""));
+  sel.value = STATE.sesi;
+}
+function current() { return ROWS.filter((r) => r.Sesi === STATE.sesi); }
+function shown() { return current().filter((r) => STATE.kump === "Semua" || r.Kumpulan === "Teras"); }
+
+function render() {
+  const cur = current(), teras = cur.filter((r) => r.Kumpulan === "Teras");
+  const ps = $("fPeng"); ps.replaceChildren(new Option("— Pilih pengajar —", ""), ...[...cur].sort((a, b) => a.Pengajar.localeCompare(b.Pengajar)).map((r) => new Option(r.Pengajar + (r.Kumpulan === "Sokongan" ? " (Sokongan)" : ""), r.Pengajar)));
+  if (!cur.some((r) => r.Pengajar === STATE.peng)) STATE.peng = ""; ps.value = STATE.peng;
+  // KPIs
+  if (teras.length) {
+    const avg = teras[0].Purata, hi = teras.reduce((a, b) => b.Jumlah > a.Jumlah ? b : a), lo = teras.reduce((a, b) => b.Jumlah < a.Jumlah ? b : a);
+    const bal = teras.filter((r) => r.Status === "Seimbang").length;
+    $("kAvg").textContent = f1(avg); $("kAvgSub").textContent = "jam / semester · " + f1(avg / MINGGU) + " jam/minggu";
+    $("kMax").textContent = f1(hi.Jumlah); $("kMaxSub").textContent = hi.Pengajar + " · " + f1(hi.Jam_Minggu) + " jam/minggu";
+    $("kMin").textContent = f1(lo.Jumlah); $("kMinSub").textContent = lo.Pengajar + " · " + f1(lo.Jam_Minggu) + " jam/minggu";
+    $("kGap").textContent = f1(hi.Jumlah - lo.Jumlah); $("kGapSub").textContent = "jam · " + f1((hi.Jumlah - lo.Jumlah) / avg * 100) + "% daripada purata";
+    const lede = $("lede"); lede.replaceChildren();
+    lede.append("Sesi ", el("b", {}, cur[0].Sesi_Label), ": purata beban kumpulan Teras ialah ", el("b", {}, f1(avg)), " jam semester (", el("b", {}, f1(avg / MINGGU)), " jam seminggu). ",
+      el("b", {}, String(bal)), " daripada ", el("b", {}, String(teras.length)), " pengajar Teras dalam julat seimbang (±10%); paling tinggi ", el("b", {}, hi.Pengajar), ", paling rendah ", el("b", {}, lo.Pengajar), ".");
+  }
+  drawBar(); drawTrend(); drawTable(); drawDetail();
+}
+
+function tipShow(box, tip, ev, lines) {
+  tip.replaceChildren(...lines); tip.hidden = false;
+  const r = box.getBoundingClientRect(); let x = ev.clientX - r.left + 12, y = ev.clientY - r.top + 12;
+  x = Math.min(x, box.clientWidth - tip.offsetWidth - 4); tip.style.left = Math.max(0, x) + "px"; tip.style.top = y + "px";
+}
+function pick(p) { STATE.peng = STATE.peng === p ? "" : p; render(); }
+
+function drawBar() {
+  const box = $("cBar"); box.replaceChildren();
+  const rows = [...shown()].sort((a, b) => b.Jumlah - a.Jumlah);
+  if (!rows.length) { box.append(el("p", { class: "note" }, "Tiada data untuk sesi ini.")); return; }
+  const W = box.clientWidth || 700, rowH = 28, H = rows.length * rowH + 30, mL = 92, mR = 56;
+  const max = Math.max(...rows.map((r) => r.Jumlah), rows[0].Purata) * 1.05;
+  const x = (v) => mL + (v / max) * (W - mL - mR);
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": "Carta bar bertindan beban setiap pengajar" });
+  const step = max > 600 ? 200 : 100;
+  for (let t = 0; t <= max; t += step) {
+    svg.append(svgEl("line", { x1: x(t), x2: x(t), y1: 0, y2: H - 22, stroke: "var(--line)" }));
+    const tx = svgEl("text", { x: x(t), y: H - 6, "text-anchor": "middle", class: "axis", fill: "var(--muted)", "font-size": 11 }); tx.textContent = t; svg.append(tx);
+  }
+  const tip = el("div", { class: "tip" }); tip.hidden = true;
+  rows.forEach((r, i) => {
+    const y = i * rowH + 4, h = rowH - 8; let acc = 0;
+    const lab = svgEl("text", { x: mL - 8, y: y + h / 2 + 4, "text-anchor": "end", "font-weight": r.Pengajar === STATE.peng ? 700 : 400, style: "cursor:pointer" }); lab.textContent = r.Pengajar; lab.onclick = () => pick(r.Pengajar); svg.append(lab);
+    CATS.forEach(([k, name], ci) => {
+      if (!r[k]) return;
+      const rect = svgEl("rect", { x: x(acc), y, width: Math.max(0, x(acc + r[k]) - x(acc)), height: h, fill: COLORS[ci], opacity: !STATE.peng || STATE.peng === r.Pengajar ? 1 : 0.3, style: "cursor:pointer" });
+      rect.onmousemove = (ev) => tipShow(box, tip, ev, [el("b", {}, r.Pengajar), el("div", {}, name + ": " + f1(r[k]) + " jam"), el("div", {}, "Jumlah " + f1(r.Jumlah) + " · " + f1(r.Jam_Minggu) + " jam/minggu")]);
+      rect.onmouseleave = () => (tip.hidden = true); rect.onclick = () => pick(r.Pengajar);
+      svg.append(rect); acc += r[k];
+    });
+    const v = svgEl("text", { x: x(r.Jumlah) + 5, y: y + h / 2 + 4, fill: "var(--muted)", "font-size": 11 }); v.textContent = f1(r.Jumlah); svg.append(v);
+  });
+  const ax = x(rows[0].Purata);
+  svg.append(svgEl("line", { x1: ax, x2: ax, y1: 0, y2: H - 22, stroke: "var(--fg)", "stroke-dasharray": "4 3", "stroke-width": 1.5 }));
+  const at = svgEl("text", { x: ax, y: H - 6, "text-anchor": "middle", "font-size": 11, "font-weight": 700, fill: "var(--fg)" }); at.textContent = "purata " + f0(rows[0].Purata); svg.append(at);
+  box.append(svg, tip);
+  const lg = $("legend"); if (!lg.children.length) CATS.forEach(([, n], i) => { const li = el("li"); li.append(el("span", { class: "sw", style: "background:" + COLORS[i] }), n); lg.append(li); });
+}
+
+function drawTrend() {
+  const box = $("cTrend"); box.replaceChildren();
+  const ss = sessions(); if (!ss.length) return;
+  const teras = ROWS.filter((r) => r.Kumpulan === "Teras");
+  const people = [...new Set(teras.map((r) => r.Pengajar))];
+  const W = box.clientWidth || 500, H = 300, m = { l: 44, r: 16, t: 14, b: 28 };
+  const max = Math.max(...teras.map((r) => r.Jumlah)) * 1.08;
+  const x = (i) => m.l + (ss.length === 1 ? (W - m.l - m.r) / 2 : i * (W - m.l - m.r) / (ss.length - 1));
+  const y = (v) => H - m.b - (v / max) * (H - m.t - m.b);
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": "Carta garis trend jumlah beban kumpulan Teras" });
+  const step = max > 600 ? 200 : 100;
+  for (let t = 0; t <= max; t += step) {
+    svg.append(svgEl("line", { x1: m.l, x2: W - m.r, y1: y(t), y2: y(t), stroke: "var(--line)" }));
+    const tx = svgEl("text", { x: m.l - 6, y: y(t) + 4, "text-anchor": "end", fill: "var(--muted)", "font-size": 11 }); tx.textContent = t; svg.append(tx);
+  }
+  const every = Math.ceil(ss.length / Math.max(1, Math.floor((W - m.l - m.r) / 52)));
+  ss.forEach((s, i) => { if (i % every) return; const tx = svgEl("text", { x: x(i), y: H - 8, "text-anchor": "middle", fill: "var(--muted)", "font-size": 11 }); tx.textContent = s.Sesi_Label; svg.append(tx); });
+  const tip = el("div", { class: "tip" }); tip.hidden = true;
+  const palette = ["#1f3864","#2e75b6","#70ad47","#f4a261","#e76f51","#8e44ad","#16a085","#c0392b","#7f8c8d","#d4a017"];
+  people.forEach((p, pi) => {
+    const pts = ss.map((s, i) => { const r = teras.find((q) => q.Sesi === s.Sesi && q.Pengajar === p); return r ? [x(i), y(r.Jumlah), r] : null; });
+    const on = !STATE.peng || STATE.peng === p, col = STATE.peng ? (STATE.peng === p ? "#2e75b6" : "#b8c0cc") : palette[pi % palette.length];
+    let d = "", pen = false; pts.forEach((q) => { if (!q) { pen = false; return; } d += (pen ? "L" : "M") + q[0] + "," + q[1]; pen = true; });
+    svg.append(svgEl("path", { d, fill: "none", stroke: col, "stroke-width": STATE.peng === p ? 3 : 1.6, opacity: on ? 1 : 0.6 }));
+    pts.forEach((q) => { if (!q) return; const c = svgEl("circle", { cx: q[0], cy: q[1], r: STATE.peng === p ? 4.5 : 3, fill: col, style: "cursor:pointer" });
+      c.onmousemove = (ev) => tipShow(box, tip, ev, [el("b", {}, p), el("div", {}, "Sesi " + q[2].Sesi_Label + ": " + f1(q[2].Jumlah) + " jam")]); c.onmouseleave = () => (tip.hidden = true); c.onclick = () => pick(p); svg.append(c); });
+  });
+  box.append(svg, tip);
+}
+
+const COLS = [["Pengajar","Pengajar","l"],["Kumpulan","Kumpulan","l"],...CATS.map(([k, n]) => [k, n.replace(/ \(.*\)/, "")]),["Jumlah","Jumlah"],["Jam_Minggu","Jam/minggu"],["Baki","Baki"],["Pct","% beban"],["Beza","Beza vs purata"],["Status","Status","l"]];
+function cell(r, k) {
+  if (k === "Pct") return f0(r.Pct * 100) + "%";
+  if (k === "Beza") return r.Beza == null ? "–" : (r.Beza > 0 ? "+" : "") + f1(r.Beza * 100) + "%";
+  if (typeof r[k] === "number") return r[k] ? f1(r[k]) : "–";
+  return r[k];
+}
+function drawTable() {
+  const t = $("tbl"), rows = [...shown()];
+  rows.sort((a, b) => { const va = a[SORT.key], vb = b[SORT.key]; return (typeof va === "number" ? (va ?? -1e9) - (vb ?? -1e9) : String(va).localeCompare(String(vb))) * SORT.dir; });
+  const hr = el("tr"); COLS.forEach(([k, n, c]) => { const th = el("th", { class: c || "" }, n + (SORT.key === k ? (SORT.dir < 0 ? " ▼" : " ▲") : "")); th.onclick = () => { SORT = { key: k, dir: SORT.key === k ? -SORT.dir : (typeof rows[0]?.[k] === "number" ? -1 : 1) }; drawTable(); }; hr.append(th); });
+  t.tHead.replaceChildren(hr);
+  t.tBodies[0].replaceChildren(...rows.map((r) => { const tr = el("tr", { class: r.Pengajar === STATE.peng ? "sel" : "" }); COLS.forEach(([k, , c]) => { const td = el("td", { class: c || "" }); if (k === "Status") td.append(el("span", { class: "pill " + r.Status }, r.Status)); else td.textContent = cell(r, k); tr.append(td); }); tr.onclick = () => pick(r.Pengajar); return tr; }));
+  const teras = current().filter((r) => r.Kumpulan === "Teras");
+  const foot = (label, fn) => { const tr = el("tr"); COLS.forEach(([k, , c], i) => { const td = el("td", { class: c || "" }); if (i === 0) td.textContent = label; else if (typeof (teras[0] || {})[k] === "number" && !["Beza","Pct"].includes(k)) td.textContent = f1(fn(k)); tr.append(td); }); return tr; };
+  t.tFoot.replaceChildren(foot("Purata Teras", (k) => teras.reduce((s, r) => s + r[k], 0) / (teras.length || 1)), foot("Jumlah semua", (k) => rows.reduce((s, r) => s + r[k], 0)));
+}
+
+function drawDetail() {
+  const box = $("detail"); box.replaceChildren();
+  const r = current().find((q) => q.Pengajar === STATE.peng);
+  if (!r) { box.append(el("p", { class: "note" }, "Pilih pengajar di atas, atau klik bar / baris jadual.")); return; }
+  box.append(el("p", { style: "font-size:18px;font-weight:600;margin:0" }, r.Nama));
+  box.append(el("p", { class: "note" }, `${r.Pengajar} · ${r.Kumpulan} · Sesi ${r.Sesi_Label} · ${f1(r.Jumlah)} jam/sem · ${f1(r.Jam_Minggu)} jam/minggu · ${r.Status}`));
+  const rows = el("div", { class: "rows" }), mx = Math.max(1, ...CATS.map(([k]) => r[k]));
+  CATS.forEach(([k, n], i) => { const row = el("div", { class: "row" }), bar = el("div", { class: "bar" }), fill = el("i", { style: `width:${100 * r[k] / mx}%;background:${COLORS[i]}` }); bar.append(fill); row.append(el("span", {}, n), bar, el("b", {}, r[k] ? f1(r[k]) : "–")); rows.append(row); });
+  const b = el("button", {}, "Kosongkan pilihan"); b.onclick = () => pick(r.Pengajar);
+  box.append(rows, b);
+}
+
+$("fSesi").onchange = (e) => { STATE.sesi = e.target.value; render(); };
+$("fKump").onchange = (e) => { STATE.kump = e.target.value; render(); };
+$("fPeng").onchange = (e) => { STATE.peng = e.target.value; render(); };
+$("btnReload").onclick = load;
+let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => ROWS.length && render(), 150); });
+load();
+</script>
+</body>
+</html>
