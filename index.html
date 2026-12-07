@@ -59,10 +59,87 @@
   .status.warn{border-color:var(--warn);color:var(--warn)}
   details{margin-top:18px;font-size:13px;color:var(--muted)} details li{margin:4px 0}
   footer{margin-top:22px;font-size:12px;color:var(--muted)}
-  @media print{.controls button{display:none}.card{break-inside:avoid}}
+
+  /* ---- aviation background ---- */
+  body{background:#0b1d36}
+  .sky{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .sky svg{width:100%;height:100%;display:block}
+  .wrap{position:relative;z-index:1}
+  header h1{color:#fff;letter-spacing:.5px;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+  header .sub{color:#b9cbe6}
+  .lede{color:#e8eef8}
+  .lede b{color:#fff}
+  .controls label{color:#b9cbe6}
+  .card{background:rgba(255,255,255,.94);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 10px 30px rgba(3,12,30,.25);border-color:rgba(255,255,255,.6)}
+  @media (prefers-color-scheme: dark){.card{background:rgba(23,30,44,.92);border-color:rgba(255,255,255,.08)}}
+  details,footer{color:#b9cbe6}
+  details b{color:#fff}
+  .status{background:rgba(255,255,255,.95)}
+  @media print{.sky{display:none}body{background:#fff}.controls button{display:none}.card{break-inside:avoid}}
 </style>
 </head>
 <body>
+<div class="sky" aria-hidden="true">
+<svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" id="skySvg">
+  <defs>
+    <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#071629"/><stop offset=".45" stop-color="#0f3260"/><stop offset="1" stop-color="#2b6aa8"/>
+    </linearGradient>
+    <radialGradient id="gGlow" cx=".78" cy=".18" r=".45">
+      <stop offset="0" stop-color="#7fb8ff" stop-opacity=".45"/><stop offset="1" stop-color="#7fb8ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="gGlow2" cx=".1" cy=".9" r=".5">
+      <stop offset="0" stop-color="#f4a261" stop-opacity=".22"/><stop offset="1" stop-color="#f4a261" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gTrail" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".55"/></linearGradient>
+    <pattern id="pGrid" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M60 0H0V60" fill="none" stroke="#9cc3ff" stroke-opacity=".07" stroke-width="1"/></pattern>
+    <g id="plane">
+      <path d="M26,0 C26,-2.4 23,-3.2 18,-3.2 L4,-3.2 L-8,-20 L-13,-20 L-6,-3.2 L-18,-3.2 L-23,-9 L-27,-9 L-24,0 L-27,9 L-23,9 L-18,3.2 L-6,3.2 L-13,20 L-8,20 L4,3.2 L18,3.2 C23,3.2 26,2.4 26,0 Z" fill="#ffffff"/>
+      <path d="M2,-11 L6,-11 M2,11 L6,11" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <rect width="1440" height="900" fill="url(#gSky)"/>
+  <rect width="1440" height="900" fill="url(#pGrid)"/>
+  <rect width="1440" height="900" fill="url(#gGlow)"/>
+  <rect width="1440" height="900" fill="url(#gGlow2)"/>
+  <!-- abstract flight routes -->
+  <g fill="none" stroke="#bcd8ff" stroke-opacity=".22" stroke-width="1.4" stroke-dasharray="2 9" stroke-linecap="round">
+    <path d="M-40,720 C300,520 640,640 980,380 S1380,160 1500,120"/>
+    <path d="M-40,300 C260,180 560,260 860,150 S1260,40 1500,60"/>
+    <path d="M-40,860 C380,760 760,820 1120,640 S1420,520 1500,500"/>
+  </g>
+  <g fill="#cfe3ff" fill-opacity=".55">
+    <circle cx="980" cy="380" r="3"/><circle cx="860" cy="150" r="3"/><circle cx="1120" cy="640" r="3"/><circle cx="300" cy="555" r="2.5"/>
+  </g>
+  <!-- soft clouds -->
+  <g fill="#ffffff" fill-opacity=".05">
+    <ellipse cx="220" cy="140" rx="220" ry="38"/><ellipse cx="1180" cy="300" rx="260" ry="42"/><ellipse cx="640" cy="820" rx="320" ry="50"/>
+  </g>
+  <!-- compass / radar arcs -->
+  <g fill="none" stroke="#9cc3ff" stroke-opacity=".08" stroke-width="1.2">
+    <circle cx="1240" cy="760" r="120"/><circle cx="1240" cy="760" r="200"/><circle cx="1240" cy="760" r="280"/>
+  </g>
+  <!-- main aircraft -->
+  <path id="route1" d="M-80,250 C260,120 620,250 960,150 S1360,60 1540,95" fill="none"/>
+  <g opacity=".95">
+    <rect x="-180" y="-1.2" width="160" height="2.4" fill="url(#gTrail)" transform="translate(-6,0)"/>
+    <use href="#plane" transform="scale(1.6)"/>
+    <animateMotion dur="34s" repeatCount="indefinite" rotate="auto"><mpath href="#route1"/></animateMotion>
+  </g>
+  <!-- distant aircraft -->
+  <path id="route2" d="M1540,250 C1200,330 900,220 600,300 S120,420 -100,380" fill="none"/>
+  <g opacity=".55">
+    <rect x="-120" y="-1" width="110" height="2" fill="url(#gTrail)"/>
+    <use href="#plane" transform="scale(.9)"/>
+    <animateMotion dur="48s" begin="-18s" repeatCount="indefinite" rotate="auto"><mpath href="#route2"/></animateMotion>
+  </g>
+  <path id="route3" d="M-80,760 C300,600 640,700 980,460 S1380,260 1540,220" fill="none"/>
+  <g opacity=".35">
+    <use href="#plane" transform="scale(.6)"/>
+    <animateMotion dur="60s" begin="-40s" repeatCount="indefinite" rotate="auto"><mpath href="#route3"/></animateMotion>
+  </g>
+</svg>
+</div>
 <div class="wrap">
   <header>
     <h1>WORKLOAD AMT</h1>
@@ -412,6 +489,7 @@ $("fPeng").onchange = (e) => { STATE.peng = e.target.value; render(); };
 $("btnReload").onclick = load;
 let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => ROWS.length && render(), 150); });
 load();
+if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) { const sv = document.getElementById("skySvg"); sv && sv.pauseAnimations && sv.pauseAnimations(); }
 </script>
 </body>
 </html>
